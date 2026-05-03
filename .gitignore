@@ -1,0 +1,9 @@
+/target/
+/dist/
+/output/
+/.idea/
+/.vscode/
+*.log
+*.tmp
+Thumbs.db
+Desktop.ini

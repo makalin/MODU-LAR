@@ -1,0 +1,11 @@
+[package]
+name = "modu-lar"
+version = "0.1.0"
+edition = "2021"
+description = "Latent architecture and spatial synthesis engine for modular interior concepts."
+license = "MIT"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true

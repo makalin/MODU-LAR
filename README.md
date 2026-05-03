@@ -2,81 +2,134 @@
 
 **Latent Architecture & Spatial Synthesis Engine**
 
-`MODU-LAR` is a high-performance utility designed to bridge curated aesthetic inspiration with AI-driven architectural visualization. By mapping Pinterest mood boards into latent space, it generates hyper-realistic interior designs specifically optimized for modular living—from minimalist bedrooms to high-efficiency caravan interiors.
+`MODU-LAR` is a Rust CLI for turning inspiration-board URLs into deterministic modular interior concepts. It extracts a synthetic palette and design brief from the source, applies room-specific spatial constraints, and writes rendered previews plus prompt, report, and metadata artifacts.
 
----
+## Overview
 
-## 📐 Overview
+Unlike a generic image command, `MODU-LAR` treats each room type as a constrained architectural system:
 
-Unlike generic image generators, `MODU-LAR` treats interior design as a set of constraints. It extracts color palettes, material textures, and lighting data from your Pinterest boards and injects them into specialized architectural diffusion pipelines.
+- `CORE-K`: Kitchen ergonomics and durable work surfaces
+- `CORE-L`: Living-room social geometry and ambient lighting
+- `CORE-B`: Rest-focused bedroom composition
+- `CORE-V`: Compact caravan and van interior planning
 
-### Supported Modules
+The current implementation is intentionally self-contained:
 
-* **CORE-K:** Professional kitchen ergonomics and industrial surfaces.
-* **CORE-L:** Living room social layouts and ambient lighting.
-* **CORE-B:** Rest-optimized bedroom environments.
-* **CORE-V (Vagabond):** Extreme small-space architecture for caravans/vans.
+- Rust core with no external crate dependencies
+- Deterministic source hashing for repeatable outputs
+- Real PNG generation
+- Interactive TUI prompts
+- Analysis, prompt-export, module-catalog, and batch tools
+- Metadata, report, and prompt artifact export
 
----
+## Project Layout
 
-## 🛠 Tech Stack
-
-* **Core:** Rust (for high-speed metadata processing and orchestration).
-* **Scraper:** Playwright-based Pinterest crawler.
-* **Synthesis:** Integration with Stable Diffusion XL / ComfyUI API.
-* **Interface:** Minimalist TUI (Terminal User Interface).
-
----
-
-## 🚀 Installation
-
-```bash
-# Clone the repository
-git clone https://github.com/makalin/MODU-LAR.git
-
-# Build the binary
-cd MODU-LAR
-cargo build --release
-
+```text
+MODU-LAR/
+|-- Cargo.toml
+|-- README.md
+|-- LICENSE
+|-- .gitignore
+|-- src/
+|   `-- main.rs
+`-- examples/
+    |-- example-boards.md
+    |-- sample-run.ps1
+    `-- sample-run.sh
 ```
 
-## 🕹 Usage
-
-Run the engine by pointing it to a Pinterest board and selecting a module:
+## Installation
 
 ```bash
-./modu-lar --module vagabond --source "https://pinterest.com/user/minimal-caravan" --render high-res
+git clone https://github.com/makalin/MODU-LAR.git
+cd MODU-LAR
+cargo build --release
+```
 
+The compiled binary will be available at:
+
+```bash
+target/release/modu-lar
+```
+
+## Usage
+
+Basic render:
+
+```bash
+cargo run -- --command render --module vagabond --source "https://pinterest.com/user/minimal-caravan" --render high-res --density compact --mood warm --output output
+```
+
+Interactive mode:
+
+```bash
+cargo run -- --tui
 ```
 
 ### CLI Flags
 
-* `--module`: Select room type (`kitchen`, `living`, `bedroom`, `vagabond`).
-* `--source`: URL of the Pinterest board.
-* `--output`: Directory for the generated `.png` and metadata logs.
-* `--tui`: Launch the interactive terminal dashboard.
+- `--command`: `render`, `analyze`, `prompt`, `batch`, or `modules`
+- `--module`: `kitchen`, `living`, `bedroom`, or `vagabond`
+- `--source`: Inspiration board URL
+- `--output`: Output directory for generated files. Defaults to `./output`
+- `--render`: `draft`, `standard`, or `high-res`
+- `--density`: `compact`, `balanced`, or `airy`
+- `--mood`: `calm`, `warm`, `editorial`, or `futuristic`
+- `--seed`: Explicit deterministic seed override
+- `--all-modules`: In batch mode, render all room modules
+- `--tui`: Launch interactive prompts before rendering
+- `--help`: Print usage
 
----
+## Output Artifacts
 
-## 🎨 Design Philosophy
+The `render` command writes four files:
+
+- `*.png`: Generated interior concept preview
+- `*.json`: Metadata with palette, seed, module, and artifact paths
+- `*.prompt.txt`: Prompt summary suitable for a future diffusion backend
+- `*.report.txt`: Human-readable design report
+
+## Extra Tools
+
+Analyze a board without rendering:
+
+```bash
+cargo run -- --command analyze --module bedroom --source "https://pinterest.com/user/oak-and-linen-bedroom" --density airy --mood calm
+```
+
+Export only the prompt:
+
+```bash
+cargo run -- --command prompt --module living --source "https://pinterest.com/user/editorial-living-room" --mood editorial --output output
+```
+
+Batch every module from one source:
+
+```bash
+cargo run -- --command batch --source "https://pinterest.com/user/minimal-caravan" --all-modules --render draft --output output
+```
+
+Inspect built-in modules:
+
+```bash
+cargo run -- --command modules
+```
+
+## Design Philosophy
 
 `MODU-LAR` follows the **Zero-Clutter Principle**:
 
-1. **Extract:** Isolate the "vibe" (colors, materials).
-2. **Define:** Apply structural constraints (e.g., caravan dimensions).
-3. **Synthesize:** Generate the vision.
+1. Extract the vibe from the source URL into a stable palette.
+2. Apply structural constraints based on the target module.
+3. Synthesize a coherent architectural preview and its metadata.
 
----
+## Roadmap
 
-## 🏗 Roadmap
+- Add a real Pinterest ingestion layer
+- Export richer material swatches and texture tags
+- Forward prompts to ComfyUI or SDXL backends
+- Add optional architectural reasoning reports
 
-* [ ] Implement Rust-based Pinterest API wrapper.
-* [ ] Add support for "Material Swatches" (extracting specific HEX codes from images).
-* [ ] Integration with Local LLMs for "Architectural Reasoning" (explaining why a layout works).
-* [ ] Export to 3D Gaussian Splatting (via LENS3D integration).
-
----
-
-## 🛡 License
+## License
 
 MIT. Created by [Mehmet T. AKALIN](https://dv.com.tr/makalin/).
